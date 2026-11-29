@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Copy, Loader2, Send, Server, UserX } from 'lucide-react'
-import type { ChatMsg } from '@hive/collab'
+import { Bell, BellOff, Copy, ListPlus, Loader2, MessageCircle, Send, Server, Trash2, UserX } from 'lucide-react'
+import { canDeleteMsg, deleteMsg, isPlanWorthy, type ChatMsg } from '@hive/collab'
+import { tagMessage } from '../collab/planner'
 import { invoke, timeAgo } from '../lib/api'
 import { useStore } from '../store'
 import { session, memberId } from '../collab/session'
@@ -153,35 +154,35 @@ export function ChatChannel({ channel, onSend }: { channel: ChatMsg['channel']; 
   const s = session()
   const [msgs, setMsgs] = useState<ChatMsg[]>([])
   const [text, setText] = useState('')
+  const [onlyPlan, setOnlyPlan] = useState(false)
   const end = useRef<HTMLDivElement>(null)
   const members = useStore((st) => st.members)
   const myName = useStore((st) => st.settings?.profile?.name)
+  const notifyMode = useStore((st) => st.settings?.chatNotify ?? 'all')
+  const planning = channel === 'planning'
 
   useEffect(() => {
     if (!s) return
     // The group chat on the Chat page is the planning channel; older project-chat messages show there too.
-    const update = () => setMsgs(s.parts.chat.toArray().filter((m) => m.channel === channel || (channel === 'planning' && m.channel === 'project')))
+    // Pop-ups and the unread badge are handled for every page by collab/chatNotify.ts.
+    const update = () => setMsgs(s.parts.chat.toArray().filter((m) => m.channel === channel || (planning && m.channel === 'project')))
     update()
     s.parts.chat.observe(update)
-    const notify = (e: import('yjs').YArrayEvent<ChatMsg>, tr: import('yjs').Transaction) => {
-      if (tr.local) return
-      for (const item of e.changes.added)
-        for (const m of item.content.getContent() as ChatMsg[]) {
-          if (myName && m.text.includes(`@${myName}`)) {
-            useStore.getState().toast(`${m.author} mentioned you: ${m.text.slice(0, 80)}`)
-            if (document.hidden) invoke('notify', `${m.author} mentioned you`, m.text)
-          }
-        }
-    }
-    s.parts.chat.observe(notify)
-    return () => {
-      s.parts.chat.unobserve(update)
-      s.parts.chat.unobserve(notify)
-    }
+    return () => s.parts.chat.unobserve(update)
   }, [s, channel])
   useEffect(() => {
     end.current?.scrollIntoView({ block: 'end' })
   }, [msgs.length])
+
+  const shown = planning && onlyPlan ? msgs.filter(isPlanWorthy) : msgs
+  const talkCount = planning ? msgs.filter((m) => !isPlanWorthy(m)).length : 0
+  const me = { id: memberId(), name: myName }
+  const remove = (m: ChatMsg) => {
+    if (!s) return
+    const undo = deleteMsg(s.parts.chat, m.id)
+    if (undo) useStore.getState().toast('Message deleted.', 'info', { label: 'Undo', run: undo })
+  }
+  const setNotify = async (v: 'all' | 'mentions' | 'off') => useStore.setState({ settings: await invoke('settings:set', { chatNotify: v }) })
 
   const mention = useMemo(() => /@(\w*)$/.exec(text)?.[1], [text])
   const suggestions = mention !== undefined ? members.filter((m) => m.name.toLowerCase().startsWith(mention.toLowerCase())).slice(0, 5) : []
@@ -195,21 +196,60 @@ export function ChatChannel({ channel, onSend }: { channel: ChatMsg['channel']; 
 
   return (
     <div className="flex min-h-0 flex-1 flex-col border-t border-line">
-      <div className="label px-3 pt-2">{channel === 'project' ? 'Project chat' : 'Group chat'}</div>
-      <div className="min-h-0 flex-1 overflow-auto px-3 py-2">
-        {msgs.length === 0 && <div className="text-muted">{channel === 'planning' ? 'Talk it through here. The Planner turns what you agree on into the plan.' : 'Say hi. Use @name to mention someone and path:line to link code.'}</div>}
-        {msgs.map((m) => (
-          <div key={m.id} className="mb-2">
-            <div className="text-[11px]">
-              <b style={{ color: m.color }}>{m.author}</b> <span className="text-muted">{timeAgo(m.at)}</span>
-              {m.syncedLate && <span className="ml-1 text-warn">synced late</span>}
-              <span className="ml-1 font-mono text-[9px] text-muted/60">{m.id.slice(-4)}</span>
-            </div>
-            <div className="whitespace-pre-wrap">
-              <ChatText text={m.text} />
-            </div>
+      <div className="flex items-center gap-2 px-3 pt-2">
+        <div className="label flex-1">{channel === 'project' ? 'Project chat' : 'Group chat'}</div>
+        {planning && (
+          <div className="seg" role="group" aria-label="Show messages">
+            <button aria-pressed={!onlyPlan} onClick={() => setOnlyPlan(false)} title="Every message">
+              All
+            </button>
+            <button aria-pressed={onlyPlan} onClick={() => setOnlyPlan(true)} title={`Hide small talk${talkCount ? ` (${talkCount} message${talkCount === 1 ? '' : 's'})` : ''}`}>
+              Plan ideas
+            </button>
           </div>
-        ))}
+        )}
+        <label className="flex items-center gap-1 text-[11px] text-muted" title="Pop-ups for new messages. The Chat badge always counts unread messages.">
+          {notifyMode === 'off' ? <BellOff size={12} /> : <Bell size={12} />}
+          <select className="bg-transparent text-[11px] outline-none" value={notifyMode} onChange={(e) => setNotify(e.target.value as 'all' | 'mentions' | 'off')} aria-label="Chat notifications">
+            <option value="all">All messages</option>
+            <option value="mentions">Mentions only</option>
+            <option value="off">Off</option>
+          </select>
+        </label>
+      </div>
+      <div className="min-h-0 flex-1 overflow-auto px-3 py-2">
+        {msgs.length === 0 && <div className="text-muted">{planning ? 'Talk it through here. The Planner turns what you agree on into the plan.' : 'Say hi. Use @name to mention someone and path:line to link code.'}</div>}
+        {msgs.length > 0 && shown.length === 0 && <div className="text-muted">No plan ideas yet, only small talk. Switch to All to see it.</div>}
+        {shown.map((m) => {
+          const talk = planning && !isPlanWorthy(m)
+          return (
+            <div key={m.id} className="group mb-2" data-msg={m.id} data-kind={planning ? (talk ? 'talk' : 'plan') : undefined}>
+              <div className="flex items-center gap-1 text-[11px]">
+                <b style={{ color: m.color }}>{m.author}</b> <span className="text-muted">{timeAgo(m.at)}</span>
+                {m.syncedLate && <span className="ml-1 text-warn">synced late</span>}
+                {talk && <span className="ml-1 rounded bg-panel2 px-1 text-[10px] text-muted" title="Small talk: the Planner skips it">chat</span>}
+                <span className="flex-1" />
+                {planning && (
+                  <button
+                    className="btn-ghost text-[10.5px] opacity-0 group-hover:opacity-100 focus:opacity-100"
+                    onClick={() => s && tagMessage(s, m, talk ? 'plan' : 'talk')}
+                    title={talk ? 'Send this to the Planner' : 'Small talk: the Planner should skip it'}
+                  >
+                    {talk ? <><ListPlus size={11} /> For the plan</> : <><MessageCircle size={11} /> Just chat</>}
+                  </button>
+                )}
+                {canDeleteMsg(m, me, !!s?.isHost) && (
+                  <button className="btn-ghost opacity-0 group-hover:opacity-100 focus:opacity-100" onClick={() => remove(m)} title="Delete for everyone" aria-label="Delete message">
+                    <Trash2 size={11} />
+                  </button>
+                )}
+              </div>
+              <div className={`whitespace-pre-wrap ${talk ? 'text-muted' : ''}`}>
+                <ChatText text={m.text} />
+              </div>
+            </div>
+          )
+        })}
         <div ref={end} />
       </div>
       <div className="relative border-t border-line p-2">

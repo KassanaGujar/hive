@@ -68,7 +68,11 @@ export function Workspace() {
 
   const pendingApprovals = s.approvals.length
   const activeRuns = s.runs.filter((r) => ['planning', 'working', 'merging', 'awaiting-plan-approval', 'awaiting-merge-approval'].includes(r.phase)).length
-  const go = (page: Page) => s.set({ page, unread: page === 'history' ? 0 : s.unread })
+  const go = (page: Page) => s.set({ page, unread: page === 'history' ? 0 : s.unread, chatUnread: page === 'chat' ? 0 : s.chatUnread })
+  // Looking at the chat clears its badge (also when another part of Hive switches to it, e.g. "Open chat").
+  useEffect(() => {
+    if (s.page === 'chat' && s.chatUnread) s.set({ chatUnread: 0 })
+  }, [s.page, s.chatUnread])
 
   return (
     <div className="flex h-full flex-col">
@@ -80,7 +84,7 @@ export function Workspace() {
             <span className="rail-label">Home</span>
           </button>
           <RailItem icon={<Code2 />} label="Code" page="code" current={s.page} go={go} />
-          <RailItem icon={<MessagesSquare />} label="Chat" page="chat" current={s.page} go={go} />
+          <RailItem icon={<MessagesSquare />} label="Chat" page="chat" current={s.page} go={go} badge={s.chatUnread} />
           <RailItem icon={<Bot />} label="AI team" page="team" current={s.page} go={go} badge={pendingApprovals || activeRuns} />
           <RailItem icon={<Boxes />} label="Models" page="models" current={s.page} go={go} />
           <RailItem icon={<History />} label="History" page="history" current={s.page} go={go} badge={s.unread} />

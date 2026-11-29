@@ -72,6 +72,8 @@ interface State {
   pulls: Record<string, PullProgress>
   feed: FeedEvent[]
   unread: number
+  /** Group chat messages from others not seen yet (badge on Chat). */
+  chatUnread: number
   runs: AgentRun[]
   approvals: ApprovalRequest[]
   members: MemberInfo[]
@@ -120,6 +122,7 @@ export const useStore = create<State>((set, get) => ({
   pulls: {},
   feed: [],
   unread: 0,
+  chatUnread: 0,
   runs: [],
   approvals: [],
   members: [],

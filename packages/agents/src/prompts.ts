@@ -97,7 +97,8 @@ Reply with ONLY JSON:
    "op": "add|update|remove", "itemId": "existing id for update/remove",
    "text": "...", "owner": "name (tasks only)", "status": "todo|doing|done (tasks only)",
    "sources": ["message id", ...]}
-]}`
+],
+ "chatter": ["id of every message that is only small talk and adds nothing to the plan"]}`
 }
 
 /** PRD/MVP pass: turn the team's chat into a goal and a short buildable task list. */

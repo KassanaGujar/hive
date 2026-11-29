@@ -38,6 +38,18 @@ export function startNewThread(s: ProjectSession, by: string): Thread | null {
   return thread
 }
 
+/** Delete a past chat for everyone. Returns an undo that puts it back, or null if it was already gone. */
+export function deleteThread(s: ProjectSession, id: string): (() => void) | null {
+  const list = threadsOf(s)
+  const idx = list.toArray().findIndex((t) => t.id === id)
+  if (idx < 0) return null
+  const t = list.get(idx)
+  list.delete(idx, 1)
+  return () => {
+    if (!list.toArray().some((x) => x.id === t.id)) list.insert(Math.min(idx, list.length), [t])
+  }
+}
+
 /** Pick an old thread back up: the current one is put away first (if it has anything), then the old one returns. */
 export function reopenThread(s: ProjectSession, id: string, by: string) {
   const list = threadsOf(s)

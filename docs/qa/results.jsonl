@@ -2442,3 +2442,26 @@
 {"phase":"P1","name":"Home button in the side rail goes back to the Home page","status":"PASS","detail":"","at":"2026-11-29T19:42:38.029Z"}
 {"phase":"P1","name":"Project menu offers Home, New project and Open folder","status":"PASS","detail":"","at":"2026-11-29T19:42:40.510Z"}
 {"phase":"P1","name":"Going Home saves edits that were not saved yet","status":"PASS","detail":"","at":"2026-11-29T19:42:42.685Z"}
+{"phase":"P6","name":"New chat messages show a badge and a pop-up on other pages","status":"PASS","detail":"","at":"2026-11-29T19:56:26.673Z"}
+{"phase":"P6","name":"Group chat tells small talk from plan ideas and can hide small talk","status":"FAIL","detail":"kinds: [{\"id\":\"mmx29f7n2ftcv\",\"kind\":\"plan\",\"text\":\"hey omar\",\"canDelete\":false},{\"id\":\"mmx29f8byopu7\",\"kind\":\"talk\",\"text\":\"lol nice\",\"canDelete\":false},{\"id\":\"mmx29f8maf8na\",\"kind\":\"plan\",\"text\":\"we should add a high score table\",\"canDelete\":false}]","at":"2026-11-29T19:56:27.418Z"}
+{"phase":"P6","name":"Anyone can move a message between small talk and the plan; everyone sees it","status":"FAIL","detail":"not queued for the Planner:  Update plan (3 new)","at":"2026-11-29T19:56:27.833Z"}
+{"phase":"P6","name":"People can delete their own chat messages, the host anyone’s, with undo","status":"PASS","detail":"","at":"2026-11-29T19:56:29.027Z"}
+{"phase":"P6","name":"Chat notifications can be set to mentions only or off","status":"PASS","detail":"","at":"2026-11-29T19:56:30.558Z"}
+{"phase":"P6","name":"A past chat can be deleted for everyone, with undo","status":"PASS","detail":"","at":"2026-11-29T19:56:32.412Z"}
+{"phase":"P6","name":"Group chat tells small talk from plan ideas and can hide small talk","status":"FAIL","detail":"kinds: []","at":"2026-11-29T19:57:54.330Z"}
+{"phase":"P6","name":"Anyone can move a message between small talk and the plan; everyone sees it","status":"FAIL","detail":"Cannot read properties of undefined (reading 'id')","at":"2026-11-29T19:57:54.335Z"}
+{"phase":"P6","name":"New chat messages show a badge and a pop-up on other pages","status":"PASS","detail":"","at":"2026-11-29T19:58:25.236Z"}
+{"phase":"P6","name":"Group chat tells small talk from plan ideas and can hide small talk","status":"PASS","detail":"","at":"2026-11-29T19:58:26.621Z"}
+{"phase":"P6","name":"Anyone can move a message between small talk and the plan; everyone sees it","status":"PASS","detail":"","at":"2026-11-29T19:58:27.035Z"}
+{"phase":"P6","name":"People can delete their own chat messages, the host anyone’s, with undo","status":"PASS","detail":"","at":"2026-11-29T19:58:28.232Z"}
+{"phase":"P6","name":"Chat notifications can be set to mentions only or off","status":"PASS","detail":"","at":"2026-11-29T19:58:29.805Z"}
+{"phase":"P6","name":"A past chat can be deleted for everyone, with undo","status":"PASS","detail":"","at":"2026-11-29T19:58:31.650Z"}
+{"phase":"P6","name":"New chat messages show a badge and a pop-up on other pages","status":"PASS","detail":"","at":"2026-11-29T20:01:29.876Z"}
+{"phase":"P6","name":"Group chat tells small talk from plan ideas and can hide small talk","status":"PASS","detail":"","at":"2026-11-29T20:01:32.060Z"}
+{"phase":"P6","name":"Anyone can move a message between small talk and the plan; everyone sees it","status":"PASS","detail":"","at":"2026-11-29T20:01:33.292Z"}
+{"phase":"P6","name":"People can delete their own chat messages, the host anyone’s, with undo","status":"PASS","detail":"","at":"2026-11-29T20:01:35.324Z"}
+{"phase":"P6","name":"Chat notifications can be set to mentions only or off","status":"PASS","detail":"","at":"2026-11-29T20:01:36.845Z"}
+{"phase":"P6","name":"A past chat can be deleted for everyone, with undo","status":"PASS","detail":"","at":"2026-11-29T20:01:38.690Z"}
+{"phase":"P1","name":"Home button in the side rail goes back to the Home page","status":"PASS","detail":"","at":"2026-11-29T20:01:52.496Z"}
+{"phase":"P1","name":"Project menu offers Home, New project and Open folder","status":"PASS","detail":"","at":"2026-11-29T20:01:55.057Z"}
+{"phase":"P1","name":"Going Home saves edits that were not saved yet","status":"PASS","detail":"","at":"2026-11-29T20:01:57.267Z"}

@@ -12,6 +12,12 @@ export interface ChatMsg {
   /** 'project' channel or 'planning' room */
   channel: 'project' | 'planning'
   syncedLate?: boolean
+  /** Sender's member id, so only they (or the host) can delete it. Missing on messages from older versions. */
+  by?: string
+  /** Small talk or something for the plan. Missing = guessed from the text (see guessKind). */
+  kind?: 'talk' | 'plan'
+  /** Who set kind: a person, or the Planner ('auto'). A person's choice is never overridden. */
+  kindBy?: 'auto' | 'person'
 }
 
 export interface ProjectMeta {

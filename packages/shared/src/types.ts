@@ -383,4 +383,7 @@ export interface Settings {
   /** Safe mode for Run (off by default). Node programs may only touch the project folder, can't start other programs
    *  and get no network unless allowNetwork; every program is stopped after timeLimitMin minutes (default 10). */
   safeRun?: { on: boolean; timeLimitMin?: number; allowNetwork?: boolean }
+  /** Group chat pop-ups: every message from others (default), only @mentions of you, or none. The unread badge on
+   *  Chat always counts. Desktop notifications show only while Hive isn't the focused window. */
+  chatNotify?: 'all' | 'mentions' | 'off'
 }

@@ -1,4 +1,4 @@
-import { applyPlannerEdits, planForPrompt, setArray, undoEdit, replaceById, type AppliedEdit, type PlannerEdit, type PlanItem, type Proposal } from '@hive/collab'
+import { applyPlannerEdits, isPlanWorthy, planForPrompt, setArray, setMsgKind, undoEdit, replaceById, type AppliedEdit, type ChatMsg, type PlannerEdit, type PlanItem, type Proposal } from '@hive/collab'
 import { extractJson } from '@hive/models'
 import { mvpPrompt, plannerPrompt } from '@hive/agents/prompts'
 import { invoke } from '../lib/api'
@@ -6,10 +6,25 @@ import type { ProjectSession } from './session'
 
 export const AUTO_EVERY = 4
 
-/** Messages in the planning room the Planner hasn't read yet. */
+/**
+ * Plan ideas in the group chat the Planner hasn't read yet. Small talk is left out, so it never costs a Planner run.
+ * A message a person marks "for the plan" after the Planner already passed it is queued again (key `re:<id>`).
+ */
 export function unreadPlanning(s: ProjectSession) {
   const cursor = s.parts.plannerCursor.get('at') ?? 0
-  return s.parts.chat.toArray().filter((m) => m.channel === 'planning' && m.at > cursor)
+  return s.parts.chat
+    .toArray()
+    .filter((m) => m.channel === 'planning' && (m.at > cursor || s.parts.plannerCursor.has(`re:${m.id}`)) && isPlanWorthy(m))
+}
+
+/** A person tags a message. Marking an already-read message as a plan idea queues it for the Planner again. */
+export function tagMessage(s: ProjectSession, m: ChatMsg, kind: 'talk' | 'plan') {
+  s.doc.transact(() => {
+    setMsgKind(s.parts.chat, m.id, kind, 'person')
+    const cursor = s.parts.plannerCursor.get('at') ?? 0
+    if (kind === 'plan' && m.at <= cursor) s.parts.plannerCursor.set(`re:${m.id}`, 1)
+    if (kind === 'talk') s.parts.plannerCursor.delete(`re:${m.id}`)
+  })
 }
 
 let running = false
@@ -33,8 +48,12 @@ export async function runPlanner(s: ProjectSession): Promise<{ applied: number; 
       { role: 'system', content: 'You maintain a team plan document. Answer with JSON only.' },
       { role: 'user', content: plannerPrompt(planForPrompt(items), transcript) }
     ])
-    const j = extractJson<{ edits?: PlannerEdit[] } | PlannerEdit[]>(reply)
+    const j = extractJson<{ edits?: PlannerEdit[]; chatter?: unknown } | PlannerEdit[]>(reply)
     const edits = Array.isArray(j) ? j : j?.edits ?? []
+    const raw: unknown[] = !Array.isArray(j) && Array.isArray(j?.chatter) ? j.chatter : []
+    const chatter = new Set(raw.filter((x): x is string => typeof x === 'string'))
+    // a message an edit cites isn't chatter, whatever the model said
+    for (const e of edits) for (const id of (e.sources ?? []) as unknown[]) if (typeof id === 'string') chatter.delete(id)
     let r = applyPlannerEdits(items, edits, msgs.map((m) => m.id))
     // The doc must always be a usable PRD/MVP: a goal plus tasks the agents can build.
     const mvp = await mvpEdits(model.id, r.items, s)
@@ -46,7 +65,9 @@ export async function runPlanner(s: ProjectSession): Promise<{ applied: number; 
       setArray(s.parts.plan, r.items)
       if (r.applied.length) s.parts.planLog.push(r.applied)
       if (r.proposals.length) s.parts.proposals.push(r.proposals)
-      s.parts.plannerCursor.set('at', Math.max(...msgs.map((m) => m.at)))
+      s.parts.plannerCursor.set('at', Math.max(s.parts.plannerCursor.get('at') ?? 0, ...msgs.map((m) => m.at)))
+      for (const m of msgs) s.parts.plannerCursor.delete(`re:${m.id}`)
+      for (const id of chatter) if (msgs.some((m) => m.id === id)) setMsgKind(s.parts.chat, id, 'talk', 'auto')
     })
     if (r.applied.length) {
       s.pushFeed({
@@ -73,7 +94,7 @@ async function mvpEdits(modelId: string, items: PlanItem[], s: ProjectSession): 
   const hasGoal = items.some((i) => i.section === 'goal')
   const hasTasks = items.some((i) => i.section === 'tasks')
   if (hasGoal && hasTasks) return []
-  const chat = s.parts.chat.toArray().filter((m) => m.channel === 'planning')
+  const chat = s.parts.chat.toArray().filter((m) => m.channel === 'planning' && isPlanWorthy(m))
   const ids = chat.map((m) => m.id)
   const features = items.filter((i) => i.section === 'features').map((i) => i.text)
   let goal: string | undefined

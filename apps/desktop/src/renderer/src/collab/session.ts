@@ -26,6 +26,7 @@ import {
 import type { FeedEvent } from '@hive/shared'
 import { invoke, on, COLORS } from '../lib/api'
 import { useStore, actorName } from '../store'
+import { watchChat } from './chatNotify'
 
 interface CollabConfig {
   relayUrl: string
@@ -118,6 +119,7 @@ export class ProjectSession {
     // show local history immediately
     for (const ev of this.parts.feed.toArray()) useStore.getState().addFeed(ev)
     this.observeRenames()
+    this.offs.push(watchChat(this))
     if (this.config) {
       await this.captureOfflineBases()
       if (this.closed) return
@@ -234,7 +236,7 @@ export class ProjectSession {
     this.provider = null
     clearTimeout(this.saveTimer)
     this.saveNow()
-    useStore.getState().set({ collabStatus: 'solo', members: [] })
+    useStore.getState().set({ collabStatus: 'solo', members: [], chatUnread: 0 })
   }
 
   private scheduleSave() {
@@ -592,6 +594,7 @@ export class ProjectSession {
       color: p?.color ?? COLORS[0],
       text,
       channel,
+      by: memberId(),
       syncedLate: this.provider && this.provider.status !== 'online' ? true : undefined
     }
     this.parts.chat.push([msg])

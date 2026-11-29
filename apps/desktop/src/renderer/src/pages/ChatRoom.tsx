@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ChevronDown, History, Plus, RotateCcw } from 'lucide-react'
+import { ArrowLeft, ChevronDown, History, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { PLAN_SECTIONS } from '@hive/collab'
 import { useStore, actorName } from '../store'
 import { session } from '../collab/session'
-import { reopenThread, startNewThread, threadsOf, type Thread } from '../collab/threads'
+import { deleteThread, reopenThread, startNewThread, threadsOf, type Thread } from '../collab/threads'
 import { PlanningRoom } from './PlanningRoom'
 
 /**
@@ -45,6 +45,11 @@ export function ChatRoom() {
     const t = startNewThread(s, actorName())
     toast(t ? `Saved "${t.title}" to past chats. New chat started.` : 'This chat is already empty.', t ? 'ok' : 'info')
   }
+  const remove = (t: Thread) => {
+    const undo = deleteThread(s, t.id)
+    setViewing(null)
+    if (undo) toast(`Deleted "${t.title}".`, 'info', { label: 'Undo', run: undo })
+  }
   const reopen = (t: Thread) => {
     reopenThread(s, t.id, actorName())
     setViewing(null)
@@ -65,6 +70,9 @@ export function ChatRoom() {
                 Saved {new Date(viewing.at).toLocaleString()} by {viewing.by}. Read only.
               </div>
             </div>
+            <button className="btn" onClick={() => remove(viewing)} title="Delete this past chat and its plan for everyone">
+              <Trash2 size={13} /> Delete
+            </button>
             <button className="btn-primary" onClick={() => reopen(viewing)}>
               <RotateCcw size={13} /> Pick this back up
             </button>
