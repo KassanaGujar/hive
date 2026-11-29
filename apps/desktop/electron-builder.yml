@@ -32,21 +32,23 @@ nsis:
   shortcutName: Hive
   runAfterFinish: true
   deleteAppDataOnUninstall: false
+  # Full download on update instead of a .blockmap patch file next to every installer.
+  differentialPackage: false
 mac:
-  # Separate downloads for Apple Silicon (M1–M4) and Intel Macs.
+  # One download for every Mac: a universal app that runs natively on Apple Silicon and Intel.
   target:
     - target: dmg
-      arch: [arm64, x64]
-    - target: zip
-      arch: [arm64, x64]
+      arch: [universal]
   category: public.app-category.developer-tools
-  artifactName: Hive-${version}-mac-${arch}.${ext}
+  artifactName: Hive-${version}-mac.${ext}
   # Unsigned beta: skip Developer ID signing; afterPack applies an ad-hoc signature instead.
   identity: null
   hardenedRuntime: false
   gatekeeperAssess: false
 dmg:
   title: Hive ${version}
+  # Unsigned Macs can't self-update, so no update metadata or blockmap; updater.ts asks GitHub directly.
+  writeUpdateInfo: false
 linux:
   target: [AppImage]
   category: Development

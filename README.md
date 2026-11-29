@@ -30,12 +30,17 @@ computers.
 1. Download the installer from the
    [latest release](https://github.com/KassanaGujar/hive/releases/latest):
    - Windows: `Hive-Setup-<version>.exe`
-   - Mac: the `.dmg` for Apple Silicon (`arm64`) or Intel (`x64`)
-   - Linux: the `.AppImage`
+   - Mac: `Hive-<version>-mac.dmg` (works on both Apple Silicon and Intel Macs)
+   - Linux: `Hive-<version>.AppImage`
+
+   The other files on the release page are what installed copies read to update themselves (and
+   the source code GitHub adds to every release). You don't need them.
 2. Open it. On Windows it installs in one click, with no admin password.
    - Windows may say **"Windows protected your PC"** because Hive isn't signed. Click
      **More info → Run anyway**.
-   - On a Mac, right-click Hive and choose **Open** the first time.
+   - On a Mac, drag Hive into Applications and open it. macOS blocks it the first time because it
+     isn't notarized by Apple: click **Done**, then go to **System Settings → Privacy & Security**
+     and click **Open Anyway** next to "Hive was blocked".
 3. The setup wizard asks your name, checks your PC and suggests a model that will run well on it.
    It installs Git and Ollama for you if they're missing. Expect a few minutes plus the model
    download (a few GB).

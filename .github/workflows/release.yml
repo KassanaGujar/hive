@@ -53,12 +53,20 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CSC_IDENTITY_AUTO_DISCOVERY: 'false' # unsigned for the beta
         run: npx electron-builder ${{ matrix.target }} --publish ${{ startsWith(github.ref, 'refs/tags/') && 'always' || 'never' }}
+      - name: Check the Mac app runs on both chips and is signed
+        if: runner.os == 'macOS'
+        working-directory: apps/desktop
+        run: |
+          APP=$(ls -d release/*/mac-universal/Hive.app)
+          ARCHS=$(lipo -archs "$APP/Contents/MacOS/Hive"); echo "archs: $ARCHS"
+          echo "$ARCHS" | grep -q x86_64 && echo "$ARCHS" | grep -q arm64
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          ls release/*/*.dmg
       - uses: actions/upload-artifact@v4
         with:
           name: hive-${{ matrix.os }}
           path: |
             apps/desktop/release/*/*.exe
             apps/desktop/release/*/*.dmg
-            apps/desktop/release/*/*.zip
             apps/desktop/release/*/*.AppImage
           if-no-files-found: ignore
