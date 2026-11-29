@@ -41,6 +41,9 @@ mac:
       arch: [universal]
   category: public.app-category.developer-tools
   artifactName: Hive-${version}-mac.${ext}
+  # The terminal ships one prebuilt package per chip and both are in each half of the universal
+  # build; they're already single-arch, so the merge keeps them as they are instead of combining them.
+  x64ArchFiles: "**/node_modules/@lydell/node-pty-darwin-*/**"
   # Unsigned beta: skip Developer ID signing; afterPack applies an ad-hoc signature instead.
   identity: null
   hardenedRuntime: false
