@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, ChevronDown, ChevronRight, Eye, FileDiff, FolderOpen, Hand, Pause, Play, Square, X } from 'lucide-react'
+import { Check, ChevronDown, ChevronRight, Eye, FileDiff, FolderOpen, Hand, Maximize2, Pause, Play, Square, X } from 'lucide-react'
+import { LiveGrid } from '../components/LiveGrid'
 import type { AgentInfo, AgentRun, AgentTask, InstalledModel, Tier } from '@hive/shared'
 import { invoke, on, timeAgo } from '../lib/api'
 import { useStore } from '../store'
@@ -159,8 +160,34 @@ export function AgentsPanel() {
         ))}
 
         {run && <RunView run={run} logs={logs[run.id] ?? []} models={models} guard={guard} />}
+        {run && <LiveHere runId={run.id} />}
       </div>
     </div>
+  )
+}
+
+/**
+ * The code being written, right where the build was started. Before, the live view only lived on the Code page and
+ * switched on there quietly while you watched this page, so a build looked like it wrote nothing.
+ */
+function LiveHere({ runId }: { runId: string }) {
+  const count = useStore((s) => s.live.filter((f) => f.runId === runId).length)
+  if (!count) return null
+  return (
+    <section className="mt-3" aria-label="Code being written" data-live-here>
+      <div className="mb-1.5 flex items-center gap-2">
+        <span className="h-2 w-2 animate-pulse rounded-full bg-accent" aria-hidden="true" />
+        <span className="flex-1 text-[12.5px] font-semibold">
+          Writing now: {count} file{count === 1 ? '' : 's'}
+        </span>
+        <button className="btn" onClick={() => useStore.getState().set({ page: 'code', codeView: 'live' })}>
+          <Maximize2 size={12} /> Full screen
+        </button>
+      </div>
+      <div className="h-[420px] overflow-hidden rounded-xl border border-line">
+        <LiveGrid />
+      </div>
+    </section>
   )
 }
 

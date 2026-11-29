@@ -131,6 +131,7 @@ export function Workspace() {
 
             <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
               <TopBar />
+              <RunBanner />
               <div className="editor-pane-host min-h-0 flex-1">{s.codeView === 'live' ? <LiveGrid /> : <EditorArea />}</div>
               {s.bottomOpen && (
                 <>
@@ -200,6 +201,46 @@ function FullPage({ title, children }: { title: string; children: React.ReactNod
         <h1 className="display mb-4 text-[30px] leading-none">{title}</h1>
         <div className="full-page min-h-0 flex-1">{children}</div>
       </div>
+    </div>
+  )
+}
+
+/**
+ * What the AI team is doing, on the Code page. The team builds in a draft copy, so its files aren't in Files until
+ * they're merged; without this a finished build looked like it had written nothing.
+ */
+function RunBanner() {
+  const run = useStore((s) => s.runs.find((r) => ['planning', 'awaiting-plan-approval', 'working', 'merging', 'awaiting-merge-approval'].includes(r.phase)))
+  const codeView = useStore((s) => s.codeView)
+  const liveCount = useStore((s) => (run ? s.live.filter((f) => f.runId === run.id).length : 0))
+  if (!run) return null
+  const set = useStore.getState().set
+  const waiting = run.phase === 'awaiting-merge-approval'
+  const text =
+    run.phase === 'awaiting-plan-approval'
+      ? 'The AI team has a plan ready for you to approve.'
+      : waiting
+        ? 'The AI team finished. Its files are in a draft until you merge them into your project.'
+        : run.phase === 'planning'
+          ? 'The AI team is planning the build.'
+          : `The AI team is building in a draft copy${liveCount ? `: ${liveCount} file${liveCount === 1 ? '' : 's'} so far` : ''}.`
+  return (
+    <div className={`flex items-center gap-2 border-b px-3 py-1.5 text-[12.5px] ${waiting ? 'border-accent/50 bg-accent/10' : 'border-line bg-panel2'}`} role="status" data-run-banner={run.phase}>
+      {!waiting && <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-accent" aria-hidden="true" />}
+      <span className="min-w-0 flex-1 truncate">{text}</span>
+      {liveCount > 0 && codeView !== 'live' && !waiting && (
+        <button className="btn" onClick={() => set({ codeView: 'live' })}>
+          Watch live
+        </button>
+      )}
+      {run.previewDir && (
+        <button className="btn" onClick={() => set({ explorerRoot: { dir: run.previewDir!, label: 'the AI team’s draft' }, side: 'explorer', codeView: 'files' })}>
+          See the draft files
+        </button>
+      )}
+      <button className={waiting || run.phase === 'awaiting-plan-approval' ? 'btn-primary' : 'btn'} onClick={() => set({ page: 'team' })}>
+        {waiting ? 'Review and merge' : run.phase === 'awaiting-plan-approval' ? 'Review the plan' : 'Open AI team'}
+      </button>
     </div>
   )
 }

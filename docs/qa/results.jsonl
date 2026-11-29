@@ -2474,3 +2474,9 @@
 {"phase":"P1","name":"Home button in the side rail goes back to the Home page","status":"PASS","detail":"","at":"2026-11-29T20:06:59.951Z"}
 {"phase":"P1","name":"Project menu offers Home, New project and Open folder","status":"PASS","detail":"","at":"2026-11-29T20:07:02.468Z"}
 {"phase":"P1","name":"Going Home saves edits that were not saved yet","status":"PASS","detail":"","at":"2026-11-29T20:07:04.654Z"}
+{"phase":"P5","name":"While the AI team builds, the Code page says so and offers the live view","status":"PASS","detail":"","at":"2026-11-29T20:22:00.623Z"}
+{"phase":"P5","name":"The AI team page shows the code being written while you watch it","status":"FAIL","detail":"live section: null","at":"2026-11-29T20:22:02.141Z"}
+{"phase":"P5","name":"A finished build says its files are waiting in a draft and how to see them","status":"FAIL","detail":"banner: null","at":"2026-11-29T20:22:02.758Z"}
+{"phase":"P5","name":"While the AI team builds, the Code page says so and offers the live view","status":"PASS","detail":"","at":"2026-11-29T20:22:33.191Z"}
+{"phase":"P5","name":"The AI team page shows the code being written while you watch it","status":"PASS","detail":"","at":"2026-11-29T20:22:34.714Z"}
+{"phase":"P5","name":"A finished build says its files are waiting in a draft and how to see them","status":"FAIL","detail":"draft file not listed: []","at":"2026-11-29T20:22:35.941Z"}
