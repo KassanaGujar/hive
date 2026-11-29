@@ -2432,3 +2432,13 @@
 {"phase":"P9","name":"Pathfinding visualizer: one person on algorithms, another on the interface","status":"PASS","detail":"Tess wrote algorithms.js; Omar wrote index.html, style.css, ui.js; 1 round(s); features working: 11/11 on Tess's machine, 11/11 on Omar's","at":"2026-11-25T21:41:25.814Z"}
 {"phase":"P9","name":"Collaborators integrate code written in separate files","status":"PASS","detail":"6/6 pair challenges integrated into a fully working app","at":"2026-11-25T21:41:28.051Z"}
 {"phase":"P9","name":"All collaborators can run the completed project","status":"PASS","detail":"6/6 projects fully working on both machines","at":"2026-11-25T21:41:28.052Z"}
+{"phase":"P1","name":"Home button in the side rail goes back to the Home page","status":"PASS","detail":"","at":"2026-11-29T19:41:01.623Z"}
+{"phase":"P1","name":"Project menu offers Home, New project and Open folder","status":"PASS","detail":"","at":"2026-11-29T19:41:04.100Z"}
+{"phase":"P1","name":"Going Home saves edits that were not saved yet","status":"PASS","detail":"","at":"2026-11-29T19:41:06.275Z"}
+{"phase":"P1","name":"Home button in the side rail goes back to the Home page","status":"PASS","detail":"","at":"2026-11-29T19:41:26.533Z"}
+{"phase":"P1","name":"Project menu offers Home, New project and Open folder","status":"PASS","detail":"","at":"2026-11-29T19:41:29.015Z"}
+{"phase":"P1","name":"Going Home saves edits that were not saved yet","status":"PASS","detail":"","at":"2026-11-29T19:41:31.189Z"}
+{"phase":"P1","name":"Going Home saves edits that were not saved yet","status":"FAIL","detail":"edit lost on disk: \"e Agents panel and describe what to build, or start coding.\\n\"","at":"2026-11-29T19:42:17.929Z"}
+{"phase":"P1","name":"Home button in the side rail goes back to the Home page","status":"PASS","detail":"","at":"2026-11-29T19:42:38.029Z"}
+{"phase":"P1","name":"Project menu offers Home, New project and Open folder","status":"PASS","detail":"","at":"2026-11-29T19:42:40.510Z"}
+{"phase":"P1","name":"Going Home saves edits that were not saved yet","status":"PASS","detail":"","at":"2026-11-29T19:42:42.685Z"}

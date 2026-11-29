@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Bot, Boxes, Code2, Files, GitBranch, History, MessageSquare, MessagesSquare, Moon, Play, RotateCw, Search, Square, Sun, Users } from 'lucide-react'
+import { Bot, Boxes, ChevronDown, Code2, Files, FolderOpen, FolderPlus, Home, GitBranch, History, MessageSquare, MessagesSquare, Moon, Play, RotateCw, Search, Square, Sun, Users } from 'lucide-react'
 import { useStore, type Page } from '../store'
 import { invoke, on } from '../lib/api'
 import { closeProject, newProjectFlow, openFolderFlow, openPreview, refreshModels, runProject } from '../lib/actions'
@@ -75,7 +75,10 @@ export function Workspace() {
       <div className="flex min-h-0 flex-1">
         {/* One rail, one page at a time: every part of Hive is a click away and no page carries another's job. */}
         <nav className="rail" aria-label="Pages">
-          <img src={icon} alt="Hive" className="mb-3 h-7 w-7" />
+          <button className="rail-item mb-1" onClick={closeProject} title="Home: your projects, start a new one, or join a friend's">
+            <img src={icon} alt="" className="h-7 w-7" />
+            <span className="rail-label">Home</span>
+          </button>
           <RailItem icon={<Code2 />} label="Code" page="code" current={s.page} go={go} />
           <RailItem icon={<MessagesSquare />} label="Chat" page="chat" current={s.page} go={go} />
           <RailItem icon={<Bot />} label="AI team" page="team" current={s.page} go={go} badge={pendingApprovals || activeRuns} />
@@ -185,6 +188,54 @@ function FullPage({ title, children }: { title: string; children: React.ReactNod
   )
 }
 
+/** The project name opens a menu: go Home, start a new project, or open another folder. */
+function ProjectMenu({ root }: { root: string }) {
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    if (!open) return
+    const close = (e: MouseEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !(e.target as HTMLElement).closest('[data-project-menu]')) setOpen(false)
+    }
+    window.addEventListener('mousedown', close)
+    window.addEventListener('keydown', close)
+    return () => {
+      window.removeEventListener('mousedown', close)
+      window.removeEventListener('keydown', close)
+    }
+  }, [open])
+  const pick = (fn: () => unknown) => () => {
+    setOpen(false)
+    Promise.resolve(fn()).catch((e) => useStore.getState().toast((e as Error).message, 'error'))
+  }
+  return (
+    <div className="relative min-w-0" data-project-menu>
+      <button
+        className="display flex min-w-0 items-center gap-1 rounded-md px-1 text-[14px] font-semibold text-fg hover:bg-panel2"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        title={root}
+      >
+        <span className="truncate">{root.split(/[\\/]/).pop()}</span>
+        <ChevronDown size={13} className="shrink-0 text-muted" />
+      </button>
+      {open && (
+        <div role="menu" className="card absolute left-0 top-full z-50 mt-1 flex w-52 flex-col p-1 text-[13px] shadow-lg">
+          <button role="menuitem" className="flex items-center gap-2 rounded px-2 py-1.5 text-left hover:bg-panel2" onClick={pick(closeProject)}>
+            <Home size={14} /> Home
+          </button>
+          <button role="menuitem" className="flex items-center gap-2 rounded px-2 py-1.5 text-left hover:bg-panel2" onClick={pick(newProjectFlow)}>
+            <FolderPlus size={14} /> New project…
+          </button>
+          <button role="menuitem" className="flex items-center gap-2 rounded px-2 py-1.5 text-left hover:bg-panel2" onClick={pick(openFolderFlow)}>
+            <FolderOpen size={14} /> Open folder…
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
 function TopBar() {
   const run = useStore((s) => s.run)
   const root = useStore((s) => s.root)!
@@ -198,9 +249,7 @@ function TopBar() {
     useStore.setState({ settings: await invoke('settings:set', { safeRun: { on: false, ...safe, ...patch } }) })
   return (
     <div className="flex h-10 items-center gap-2 border-b border-line bg-panel px-3">
-      <button className="display min-w-0 truncate rounded-md px-1 text-[14px] font-semibold text-fg hover:bg-panel2" onClick={closeProject} title={`${root} (click to close this project)`}>
-        {root.split(/[\\/]/).pop()}
-      </button>
+      <ProjectMenu root={root} />
       <div className="seg shrink-0" role="group" aria-label="Code view">
         <button aria-pressed={codeView === 'live'} onClick={() => useStore.getState().set({ codeView: 'live' })} title="Every file the AI team is writing, with their cursors">
           Live{liveCount ? ` (${liveCount})` : ''}

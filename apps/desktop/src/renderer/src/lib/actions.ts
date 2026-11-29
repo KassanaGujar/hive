@@ -4,6 +4,7 @@ import { openSession, session } from '../collab/session'
 import { disposeModel, renameModel, disposeAllFileModels } from './monaco'
 import { makeFeedEvent } from '@hive/collab'
 import { actorName } from '../store'
+import { saveAll } from './files'
 
 export async function openProject(dir: string) {
   const s = useStore.getState()
@@ -33,7 +34,9 @@ export async function openProject(dir: string) {
   if (first) useStore.getState().openFile(first.path)
 }
 
-export function closeProject() {
+/** Back to the Home page. Unsaved edits are written first, so leaving a project never loses typing. */
+export async function closeProject() {
+  await saveAll()
   session()?.destroy()
   disposeAllFileModels()
   invoke('project:close').catch(() => {})
