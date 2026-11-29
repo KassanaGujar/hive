@@ -386,4 +386,6 @@ export interface Settings {
   /** Group chat pop-ups: every message from others (default), only @mentions of you, or none. The unread badge on
    *  Chat always counts. Desktop notifications show only while Hive isn't the focused window. */
   chatNotify?: 'all' | 'mentions' | 'off'
+  /** The first-run walkthrough was finished or skipped (the ? button replays it). */
+  tourDone?: boolean
 }

@@ -2465,3 +2465,12 @@
 {"phase":"P1","name":"Home button in the side rail goes back to the Home page","status":"PASS","detail":"","at":"2026-11-29T20:01:52.496Z"}
 {"phase":"P1","name":"Project menu offers Home, New project and Open folder","status":"PASS","detail":"","at":"2026-11-29T20:01:55.057Z"}
 {"phase":"P1","name":"Going Home saves edits that were not saved yet","status":"PASS","detail":"","at":"2026-11-29T20:01:57.267Z"}
+{"phase":"P1","name":"A new person gets a walkthrough the first time they open a project","status":"PASS","detail":"","at":"2026-11-29T20:05:04.737Z"}
+{"phase":"P1","name":"Each walkthrough card points at the part of Hive it describes","status":"PASS","detail":"","at":"2026-11-29T20:05:12.594Z"}
+{"phase":"P1","name":"The walkthrough does not come back by itself, and ? replays it","status":"PASS","detail":"","at":"2026-11-29T20:05:14.836Z"}
+{"phase":"P1","name":"A new person gets a walkthrough the first time they open a project","status":"PASS","detail":"","at":"2026-11-29T20:06:40.620Z"}
+{"phase":"P1","name":"Each walkthrough card points at the part of Hive it describes","status":"PASS","detail":"","at":"2026-11-29T20:06:48.331Z"}
+{"phase":"P1","name":"The walkthrough does not come back by itself, and ? replays it","status":"PASS","detail":"","at":"2026-11-29T20:06:50.565Z"}
+{"phase":"P1","name":"Home button in the side rail goes back to the Home page","status":"PASS","detail":"","at":"2026-11-29T20:06:59.951Z"}
+{"phase":"P1","name":"Project menu offers Home, New project and Open folder","status":"PASS","detail":"","at":"2026-11-29T20:07:02.468Z"}
+{"phase":"P1","name":"Going Home saves edits that were not saved yet","status":"PASS","detail":"","at":"2026-11-29T20:07:04.654Z"}

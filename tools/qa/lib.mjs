@@ -185,7 +185,7 @@ export class Hive {
   /** Skip the setup wizard and set who this person is. */
   async profileAs(displayName, avatar = '🐝', color = '#5aa9ff') {
     // apply without a page reload (simultaneous reloads under heavy load sometimes left a renderer unresponsive)
-    await this.eval(`const s=await h.invoke('settings:set',${JSON.stringify({ profile: { name: displayName, avatar, color }, setupComplete: true })});H.store.getState().set({settings:s});await w(300);return 1`)
+    await this.eval(`const s=await h.invoke('settings:set',${JSON.stringify({ profile: { name: displayName, avatar, color }, setupComplete: true, tourDone: true })});H.store.getState().set({settings:s});await w(300);return 1`)
   }
   async openProject(dir) {
     await this.eval(`await H.actions.openProject(${JSON.stringify(dir)});return 1`)

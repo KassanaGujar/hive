@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Bot, Boxes, ChevronDown, Code2, Files, FolderOpen, FolderPlus, Home, GitBranch, History, MessageSquare, MessagesSquare, Moon, Play, RotateCw, Search, Square, Sun, Users } from 'lucide-react'
+import { Bot, Boxes, ChevronDown, CircleHelp, Code2, Files, FolderOpen, FolderPlus, Home, GitBranch, History, MessageSquare, MessagesSquare, Moon, Play, RotateCw, Search, Square, Sun, Users } from 'lucide-react'
 import { useStore, type Page } from '../store'
 import { invoke, on } from '../lib/api'
 import { closeProject, newProjectFlow, openFolderFlow, openPreview, refreshModels, runProject } from '../lib/actions'
@@ -17,6 +17,7 @@ import { LiveGrid } from '../components/LiveGrid'
 import { ModelStore } from './ModelStore'
 import icon from '../assets/icon.png'
 import { Avatar } from '../components/Avatar'
+import { Tour } from '../components/Tour'
 
 export function Workspace() {
   const s = useStore()
@@ -66,6 +67,13 @@ export function Workspace() {
     }
   }, [])
 
+  // First-run walkthrough: shown once after setup, replayed with the ? button.
+  const [tour, setTour] = useState(() => !useStore.getState().settings?.tourDone)
+  const closeTour = async () => {
+    setTour(false)
+    if (!useStore.getState().settings?.tourDone) useStore.setState({ settings: await invoke('settings:set', { tourDone: true }) })
+  }
+
   const pendingApprovals = s.approvals.length
   const activeRuns = s.runs.filter((r) => ['planning', 'working', 'merging', 'awaiting-plan-approval', 'awaiting-merge-approval'].includes(r.phase)).length
   const go = (page: Page) => s.set({ page, unread: page === 'history' ? 0 : s.unread, chatUnread: page === 'chat' ? 0 : s.chatUnread })
@@ -79,7 +87,7 @@ export function Workspace() {
       <div className="flex min-h-0 flex-1">
         {/* One rail, one page at a time: every part of Hive is a click away and no page carries another's job. */}
         <nav className="rail" aria-label="Pages">
-          <button className="rail-item mb-1" onClick={closeProject} title="Home: your projects, start a new one, or join a friend's">
+          <button className="rail-item mb-1" data-tour="home" onClick={closeProject} title="Home: your projects, start a new one, or join a friend's">
             <img src={icon} alt="" className="h-7 w-7" />
             <span className="rail-label">Home</span>
           </button>
@@ -90,6 +98,9 @@ export function Workspace() {
           <RailItem icon={<History />} label="History" page="history" current={s.page} go={go} badge={s.unread} />
           <RailItem icon={<Users />} label="People" page="people" current={s.page} go={go} />
           <div className="flex-1" />
+          <button className="rail-item" data-tour="help" aria-label="Show the tour" title="Show the tour of Hive again" onClick={() => setTour(true)}>
+            <CircleHelp />
+          </button>
           <button
             className="rail-item"
             aria-label="Switch light or dark"
@@ -156,6 +167,7 @@ export function Workspace() {
         {s.page === 'people' && <FullPage title="People"><TeamPanel /></FullPage>}
       </div>
       <StatusBar />
+      {tour && <Tour onClose={closeTour} />}
     </div>
   )
 }
@@ -163,7 +175,7 @@ export function Workspace() {
 function RailItem({ icon, label, page, current, go, badge }: { icon: React.ReactNode; label: string; page: Page; current: Page; go: (p: Page) => void; badge?: number }) {
   const on = page === current
   return (
-    <button className="rail-item" aria-current={on ? 'page' : undefined} onClick={() => go(page)}>
+    <button className="rail-item" data-tour={page} aria-current={on ? 'page' : undefined} onClick={() => go(page)}>
       {icon}
       <span className="rail-label">{label}</span>
       {!!badge && <span className="rail-badge">{badge}</span>}
@@ -276,20 +288,20 @@ function TopBar() {
           <input type="checkbox" checked={!!safe.allowNetwork} onChange={(e) => setSafe({ allowNetwork: e.target.checked })} /> Network
         </label>
       )}
-      <button className={askOpen ? 'btn border-accent text-fg' : 'btn'} aria-pressed={askOpen} onClick={() => useStore.getState().set({ right: askOpen ? null : 'chat' })} title="Ask AI about this code">
+      <button data-tour="ask" className={askOpen ? 'btn border-accent text-fg' : 'btn'} aria-pressed={askOpen} onClick={() => useStore.getState().set({ right: askOpen ? null : 'chat' })} title="Ask AI about this code">
         <MessageSquare size={13} /> Ask AI
       </button>
       {running ? (
-        <>
+        <span data-tour="run" className="flex gap-2">
           <button className="btn" onClick={() => invoke('run:restart')} title="Restart">
             <RotateCw size={13} /> Restart
           </button>
           <button className="btn" onClick={() => invoke('run:stop')} title="Stop (Shift+F5)">
             <Square size={13} className="text-bad" /> Stop
           </button>
-        </>
+        </span>
       ) : (
-        <button className="btn-primary" onClick={runProject} title="Run (F5)">
+        <button data-tour="run" className="btn-primary" onClick={runProject} title="Run (F5)">
           <Play size={13} /> Run
         </button>
       )}
