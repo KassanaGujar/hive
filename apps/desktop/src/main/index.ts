@@ -245,6 +245,7 @@ function registerHandlers() {
   })
   handle('custom:setModels', (id, list) => library.setProviderModels(id, list))
   handle('custom:remove', (id) => library.removeProvider(id))
+  handle('freellmapi:detect', () => library.detectFreeLlmApi())
   handle('chat:stream', (id, msgs, tools) => models.chatStream(id, msgs, tools))
   handle('chat:abort', (id) => models.abortStream(id))
   handle('chat:once', (id, msgs) => models.chatOnceById(id, msgs))

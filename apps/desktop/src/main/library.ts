@@ -1,4 +1,5 @@
 import type { CustomProvider, HfFile, HfModel, OpenRouterModel } from '@hive/shared'
+import { FREELLMAPI_ADDRESSES, FREELLMAPI_DEFAULT_MODELS, isFreeLlmApiAnswer } from '@hive/models'
 import { secrets, store } from './store'
 
 /**
@@ -89,7 +90,7 @@ export async function listProviderModels(baseUrl: string, key?: string): Promise
 }
 
 /** Add or update a provider. The key is tested (by listing models) and stored encrypted on this PC only. */
-export async function saveProvider(p: { id?: string; name: string; baseUrl: string; key?: string }) {
+export async function saveProvider(p: { id?: string; name: string; baseUrl: string; key?: string; kind?: 'freellmapi' }) {
   const baseUrl = p.baseUrl.trim().replace(/\/$/, '')
   if (!/^https?:\/\/.+/.test(baseUrl)) return { ok: false, message: 'The address must start with http:// or https://', id: '', models: [] as string[] }
   const id = p.id ?? `p${Date.now().toString(36)}`
@@ -102,16 +103,34 @@ export async function saveProvider(p: { id?: string; name: string; baseUrl: stri
   } catch (e) {
     const msg = (e as Error).message
     if (/^(401|403)/.test(msg)) return { ok: false, message: 'That key was rejected. Check you copied all of it.', id, models }
+    if (p.kind === 'freellmapi') return { ok: false, message: `FreeLLMAPI did not answer at ${baseUrl}. Start it, check the address, and try again.`, id, models }
     // Some providers have no model list; the user can type model names by hand.
     message = 'Saved. This provider does not list its models, so type the model names yourself.'
   }
   if (p.key?.trim()) secrets.set(`key:custom:${id}`, p.key.trim())
   const list = customProviders()
   const existing = list.find((x) => x.id === id)
-  if (existing) Object.assign(existing, { name: p.name.trim() || existing.name, baseUrl })
-  else list.push({ id, name: p.name.trim() || new URL(baseUrl).hostname, baseUrl, models: [] })
+  // FreeLLMAPI: its router picks ("auto", "auto:smart", "auto:fast") are switched on right away, so it works in one step.
+  const startWith = p.kind === 'freellmapi' ? FREELLMAPI_DEFAULT_MODELS : []
+  if (p.kind === 'freellmapi') models = [...new Set([...startWith, ...models])]
+  if (existing) Object.assign(existing, { name: p.name.trim() || existing.name, baseUrl }, p.kind ? { kind: p.kind } : {})
+  else list.push({ id, name: p.name.trim() || new URL(baseUrl).hostname, baseUrl, models: startWith, ...(p.kind ? { kind: p.kind } : {}) })
   save(list)
   return { ok: true, message, id, models }
+}
+
+/** Is a FreeLLMAPI router running on this PC? Checks its usual addresses (Docker 3001, desktop app 31415). */
+export async function detectFreeLlmApi(): Promise<{ found: boolean; baseUrl: string }> {
+  for (const baseUrl of FREELLMAPI_ADDRESSES) {
+    const ctl = new AbortController()
+    const t = setTimeout(() => ctl.abort(), 1500)
+    const status = await fetch(`${baseUrl}/models`, { signal: ctl.signal })
+      .then((r) => r.status)
+      .catch(() => null)
+    clearTimeout(t)
+    if (isFreeLlmApiAnswer(status)) return { found: true, baseUrl }
+  }
+  return { found: false, baseUrl: FREELLMAPI_ADDRESSES[0] }
 }
 
 export function setProviderModels(id: string, models: string[]) {

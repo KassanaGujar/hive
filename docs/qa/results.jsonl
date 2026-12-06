@@ -2480,3 +2480,11 @@
 {"phase":"P5","name":"While the AI team builds, the Code page says so and offers the live view","status":"PASS","detail":"","at":"2026-11-29T20:22:33.191Z"}
 {"phase":"P5","name":"The AI team page shows the code being written while you watch it","status":"PASS","detail":"","at":"2026-11-29T20:22:34.714Z"}
 {"phase":"P5","name":"A finished build says its files are waiting in a draft and how to see them","status":"FAIL","detail":"draft file not listed: []","at":"2026-11-29T20:22:35.941Z"}
+{"phase":"P6","name":"The Free online tab offers FreeLLMAPI and says whether it is running on this PC","status":"FAIL","detail":"[freellm] TypeError: Cannot read properties of undefined (reading 'click')\n    at <anonymous>:1:225","at":"2026-12-06T21:41:23.595Z"}
+{"phase":"P6","name":"A wrong key is refused and nothing is saved","status":"FAIL","detail":"[freellm] SyntaxError: Identifier 'el' has already been declared","at":"2026-12-06T21:41:23.599Z"}
+{"phase":"P6","name":"Connecting with the unified key puts the router picks in the AI team, never as top tier","status":"FAIL","detail":"[freellm] TypeError: Illegal invocation\n    at <anonymous>:1:235\n    at <anonymous>:1:470","at":"2026-12-06T21:41:23.601Z"}
+{"phase":"P6","name":"A FreeLLMAPI model answers through the router with the unified key","status":"FAIL","detail":"Cannot read properties of undefined (reading 'id')","at":"2026-12-06T21:41:23.687Z"}
+{"phase":"P6","name":"The Free online tab offers FreeLLMAPI and says whether it is running on this PC","status":"PASS","detail":"","at":"2026-12-06T21:41:42.210Z"}
+{"phase":"P6","name":"A wrong key is refused and nothing is saved","status":"PASS","detail":"","at":"2026-12-06T21:41:43.830Z"}
+{"phase":"P6","name":"Connecting with the unified key puts the router picks in the AI team, never as top tier","status":"PASS","detail":"","at":"2026-12-06T21:41:46.464Z"}
+{"phase":"P6","name":"A FreeLLMAPI model answers through the router with the unified key","status":"PASS","detail":"","at":"2026-12-06T21:41:46.501Z"}

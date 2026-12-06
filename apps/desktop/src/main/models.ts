@@ -6,7 +6,7 @@ import { Agent as UndiciAgent, fetch as undiciFetch } from 'undici'
 import { setModelFetch } from '@hive/models'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { filterCatalog, streamChat, chatOnce, type Endpoint } from '@hive/models'
+import { filterCatalog, freeLlmApiModel, streamChat, chatOnce, type Endpoint } from '@hive/models'
 import type { Catalog, CatalogEntry, ChatMessage, InstalledModel, Tier, ToolSpec } from '@hive/shared'
 import { emit } from './ipc'
 import { getSettings, secrets, setSettings, store } from './store'
@@ -197,6 +197,11 @@ export async function installedModels(): Promise<InstalledModel[]> {
   for (const p of customProviders()) {
     for (const model of p.models) {
       const id = `custom:${p.id}:${model}`
+      if (p.kind === 'freellmapi') {
+        const f = freeLlmApiModel(model)
+        out.push({ id, name: f.label, source: 'custom', model, tier: overrides[id] ?? f.tier, codingScore: f.codingScore, sizeGB: 0, minRamGB: 0, contextTokens: f.contextTokens })
+        continue
+      }
       out.push({ id, name: `${model} (${p.name})`, source: 'custom', model, tier: overrides[id] ?? 'top', codingScore: 88, sizeGB: 0, minRamGB: 0, contextTokens: 128000 })
     }
   }

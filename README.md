@@ -14,6 +14,8 @@ computers.
   theirs.
 - **Free models only.** Run models on your own PC (through Ollama), use free online models with a
   free key, or use Claude Code or Codex if you already have them. Paid models are never shown.
+  If you run [FreeLLMAPI](https://github.com/tashfeenahmed/freellmapi) on your PC, Hive finds it on the
+  Free online tab: paste its unified key and its free models join your team.
 - **Live collaboration.** Share a project with an invite link. Everyone sees edits, cursors and who's
   online as it happens. Everything is end-to-end encrypted, so the relay server can't read your code.
 - **History.** A feed shows every change: who made it, when, and the diff. You can undo from it.

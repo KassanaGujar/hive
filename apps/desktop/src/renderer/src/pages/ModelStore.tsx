@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, ChevronDown, ChevronRight, Download, ExternalLink, Loader2, Pause, Play, Plus, Search, Trash2, X } from 'lucide-react'
-import { fitLabel } from '@hive/models'
+import { FREELLMAPI_ADDRESSES, FREELLMAPI_HOME, fitLabel } from '@hive/models'
 import type { Catalog, CatalogEntry, CustomProvider, FitLabel, Hardware, HfFile, HfModel, InstalledModel, OpenRouterModel, PullProgress, Tier } from '@hive/shared'
 import { fmtGB, invoke } from '../lib/api'
 import { useStore } from '../store'
@@ -336,9 +336,87 @@ function OnlineTab({ catalog, installed }: { catalog: Catalog; installed: Instal
       <p className="max-w-2xl text-muted">
         For PCs that can't run big models. Each service has a free tier: make a free account, paste the key once, and it stays encrypted on this PC. Only free models appear on this tab.
       </p>
+      <FreeLlmApiBlock installed={installed} />
       {providers.map(([id, p]) => (
         <ProviderBlock key={id} id={id} name={p.name} keyUrl={p.keyUrl} models={catalog.models.filter((m) => m.source === id)} installed={installed} />
       ))}
+    </div>
+  )
+}
+
+/** FreeLLMAPI: a free router the user runs on their own PC. One key, many free providers, automatic failover. */
+function FreeLlmApiBlock({ installed }: { installed: InstalledModel[] }) {
+  const [saved, setSaved] = useState<CustomProvider | null | undefined>(undefined)
+  const [found, setFound] = useState<boolean | null>(null)
+  const [baseUrl, setBaseUrl] = useState(FREELLMAPI_ADDRESSES[0])
+  const [key, setKey] = useState('')
+  const [state, setState] = useState<{ busy: boolean; msg?: string; ok?: boolean }>({ busy: false })
+  const load = () => invoke('custom:list').then((list) => setSaved(list.find((p) => p.kind === 'freellmapi') ?? null))
+  const detect = () => {
+    setFound(null)
+    invoke('freellmapi:detect').then((r) => {
+      setFound(r.found)
+      setBaseUrl(r.baseUrl)
+    })
+  }
+  useEffect(() => {
+    load()
+    detect()
+  }, [])
+
+  const connect = async () => {
+    setState({ busy: true })
+    const r = await invoke('custom:save', { name: 'FreeLLMAPI', baseUrl, key, kind: 'freellmapi' })
+    setState({ busy: false, msg: r.ok ? 'Connected. Its free models are now in your AI team.' : r.message, ok: r.ok })
+    if (r.ok) {
+      setKey('')
+      await load()
+      refreshModels()
+    }
+  }
+
+  if (saved === undefined) return null
+  if (saved) return <OwnProvider p={saved} installed={installed} onChange={load} />
+  return (
+    <div className="card p-4" data-freellmapi>
+      <div className="mb-1 flex items-center gap-2">
+        <h2 className="display flex-1 text-[15px] font-semibold">FreeLLMAPI</h2>
+        <button className="btn" onClick={() => invoke('shell:openExternal', FREELLMAPI_HOME)}>
+          How to install it <ExternalLink size={12} />
+        </button>
+      </div>
+      <p className="mb-3 max-w-2xl text-muted">
+        A free app you run on your own PC. It pools the free tiers of dozens of AI services behind one key and switches to another when one hits its limit. Add your free keys in its dashboard, then copy its unified key here.
+      </p>
+      <div className="mb-3 text-[12px]" data-freellmapi-status>
+        {found === null ? (
+          <span className="text-muted">Looking for it on this PC…</span>
+        ) : found ? (
+          <span className="text-ok">Found it running at {baseUrl}</span>
+        ) : (
+          <span className="text-muted">
+            Not running on this PC yet. Start it, then{' '}
+            <button className="font-semibold text-accent hover:underline" onClick={detect}>
+              look again
+            </button>
+            .
+          </span>
+        )}
+      </div>
+      <div className="grid max-w-2xl grid-cols-[1fr_1.4fr] gap-3">
+        <label>
+          <div className="label mb-1">Address</div>
+          <input className="input font-mono" value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} />
+        </label>
+        <label>
+          <div className="label mb-1">Unified key</div>
+          <input className="input font-mono" type="password" placeholder="From the Keys page in FreeLLMAPI" value={key} onChange={(e) => setKey(e.target.value)} />
+        </label>
+      </div>
+      {state.msg && <div className={`mt-2 text-[12px] ${state.ok ? 'text-ok' : 'text-bad'}`}>{state.msg}</div>}
+      <button className="btn-primary mt-3" disabled={state.busy || !baseUrl.trim()} onClick={connect}>
+        {state.busy && <Loader2 size={12} className="animate-spin" />} Connect FreeLLMAPI
+      </button>
     </div>
   )
 }
@@ -478,7 +556,8 @@ function OwnKeysTab({ installed }: { installed: InstalledModel[] }) {
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [fresh, setFresh] = useState<{ id: string; models: string[] } | null>(null)
-  const load = () => invoke('custom:list').then(setProviders)
+  // FreeLLMAPI is free, so it lives on the Free online tab, not with paid keys.
+  const load = () => invoke('custom:list').then((list) => setProviders(list.filter((p) => p.kind !== 'freellmapi')))
   useEffect(() => {
     load()
   }, [])
@@ -641,7 +720,7 @@ function InstalledTab({ installed }: { installed: InstalledModel[] }) {
   const [testing, setTesting] = useState<string | null>(null)
   if (!installed.length) return <div className="text-muted">Nothing yet. Download a model, or connect an online one.</div>
   const disk = installed.reduce((a, m) => a + m.sizeGB, 0)
-  const where = (m: InstalledModel) => (m.source === 'ollama' ? `On this PC, ${fmtGB(m.sizeGB)}` : m.source === 'custom' ? 'Your own key' : `Free online (${m.source})`)
+  const where = (m: InstalledModel) => (m.source === 'ollama' ? `On this PC, ${fmtGB(m.sizeGB)}` : m.source === 'custom' ? (/FreeLLMAPI/.test(m.name) ? 'Free via FreeLLMAPI' : 'Your own key') : `Free online (${m.source})`)
   return (
     <div>
       <div className="mb-3 text-muted">Models on this PC use {fmtGB(disk)} of disk.</div>

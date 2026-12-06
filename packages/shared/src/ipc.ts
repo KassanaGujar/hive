@@ -116,7 +116,8 @@ export interface IpcContract {
   'library:openrouter': () => OpenRouterModel[]
   // your own keys (paid or self-hosted providers)
   'custom:list': () => CustomProvider[]
-  'custom:save': (p: { id?: string; name: string; baseUrl: string; key?: string }) => { ok: boolean; message: string; id: string; models: string[] }
+  'custom:save': (p: { id?: string; name: string; baseUrl: string; key?: string; kind?: 'freellmapi' }) => { ok: boolean; message: string; id: string; models: string[] }
+  'freellmapi:detect': () => { found: boolean; baseUrl: string }
   'custom:models': (id: string) => string[]
   'custom:setModels': (id: string, models: string[]) => void
   'custom:remove': (id: string) => void

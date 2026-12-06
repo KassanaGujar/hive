@@ -90,6 +90,8 @@ export interface CustomProvider {
   id: string
   name: string
   baseUrl: string
+  /** A known kind gets its own labels and tiers (FreeLLMAPI is free and routed, not a paid "own key"). */
+  kind?: 'freellmapi'
   /** model names the user switched on */
   models: string[]
 }
